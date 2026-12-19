@@ -1,0 +1,10 @@
+.git
+.gitignore
+__pycache__/
+*.py[cod]
+config/mongo_local.py
+app/results/
+app/uploads/
+video_feed/
+archive/
+notebooks/

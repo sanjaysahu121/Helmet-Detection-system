@@ -1,0 +1,16 @@
+# Local secrets & database config
+config/mongo_local.py
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Generated outputs, uploads & temp feeds
+app/results/
+app/uploads/
+video_feed/
+
+
+Add-Content -Path .gitignore -Value "archive/helmet_training_results.zip"
+archive/helmet_training_results.zip

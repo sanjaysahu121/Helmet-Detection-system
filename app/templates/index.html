@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRINETRA AI — YOLO26 Helmet Safety Surveillance</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23091426'/%3E%3Cpath d='M14 36c0-11.6 8.2-20 18-20s18 8.4 18 20v4H14v-4z' fill='%2338bdf8'/%3E%3Cpath d='M30 16h4v22h-4z' fill='%230284c7'/%3E%3Crect x='10' y='40' width='44' height='6' rx='3' fill='%23fbbf24'/%3E%3C/svg%3E"
+  />
+  <style>
+    :root {
+      --bg-canvas: #060b14;
+      --bg-sidebar: #09111f;
+      --bg-card: #0d1729;
+      --bg-elevated: #122038;
+      --border: #1e3152;
+      --border-glow: #2a4775;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --cyan: #06b6d4;
+      --blue: #3b82f6;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --crimson: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 18% 0%, #0d1d36 0%, var(--bg-canvas) 52%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Left Sidebar Rail */
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, #0a1426 0%, #070d18 100%);
+      border-right: 1px solid var(--border);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f2544, #14335c);
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.04em; }
+    .brand-sub { font-size: 0.74rem; color: var(--cyan); font-weight: 600; }
+
+    .nav-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover { background: rgba(59, 130, 246, 0.1); color: #fff; }
+
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.2), rgba(59, 130, 246, 0.25));
+      color: #ffffff;
+      border-color: rgba(6, 182, 212, 0.55);
+      box-shadow: 0 4px 16px rgba(6, 182, 212, 0.15);
+    }
+
+    .control-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .control-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .slider-row { margin-bottom: 12px; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .slider-head span:last-child { color: #fff; font-weight: 700; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      margin-top: 8px;
+    }
+
+    .sys-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 10px;
+    }
+
+    .btn-reset {
+      width: 100%;
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 9px;
+      padding: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-reset:hover { background: rgba(239, 68, 68, 0.25); }
+
+    /* Main Workspace */
+    .main {
+      flex: 1;
+      padding: 22px 26px;
+      overflow-y: auto;
+    }
+
+    .topbar {
+      background: linear-gradient(90deg, #0d192e 0%, #122544 100%);
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 15px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .header-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .topbar h1 { font-size: 1.22rem; font-weight: 800; letter-spacing: 0.03em; }
+
+    .pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--border-glow);
+      background: rgba(15, 23, 42, 0.75);
+    }
+    .pill.online { color: #34d399; border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.12); }
+    .pill.alert { color: #fca5a5; border-color: rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.2); animation: pulse 1.2s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    /* 4 Vibrant KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--blue));
+    }
+    .kpi-card.emerald::before { background: linear-gradient(90deg, #10b981, #34d399); }
+    .kpi-card.crimson::before { background: linear-gradient(90deg, #ef4444, #f97316); }
+    .kpi-card.amber::before { background: linear-gradient(90deg, #f59e0b, #eab308); }
+
+    .kpi-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 6px; }
+    .kpi-value { font-size: 1.85rem; font-weight: 800; }
+    .kpi-card.emerald .kpi-value { color: #34d399; }
+    .kpi-card.crimson .kpi-value { color: #f87171; }
+    .kpi-card.amber .kpi-value { color: #fbbf24; }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title { font-size: 1rem; font-weight: 700; color: #fff; }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 12px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--emerald), var(--cyan));
+      transition: width 0.35s ease;
+    }
+
+    /* Live Stream Viewport */
+    .viewport {
+      width: 100%;
+      min-height: 410px;
+      background: #040810;
+      border: 1px solid var(--border-glow);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .viewport img {
+      width: 100%;
+      max-height: 520px;
+      object-fit: contain;
+      display: none;
+    }
+    .viewport-placeholder {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 24px;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 18px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-cyan { background: linear-gradient(90deg, var(--cyan), var(--blue)); color: #fff; }
+    .btn-danger { background: linear-gradient(90deg, #dc2626, #ef4444); color: #fff; }
+    .btn-ghost { background: var(--bg-elevated); color: #cbd5e1; border: 1px solid var(--border); text-decoration: none; display: inline-block; }
+
+    input[type="file"], input[type="number"] {
+      background: var(--bg-elevated);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+    }
+
+    /* Alert Feed */
+    .alert-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+    .alert-item {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 10px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .badge-safe { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 0.76rem; }
+    .badge-viol { background: rgba(239, 68, 68, 0.2); color: #fca5a5; padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 0.76rem; }
+
+    .preview-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .preview-pane {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .preview-pane img { width: 100%; max-height: 380px; object-fit: contain; border-radius: 8px; }
+
+    @media (max-width: 1024px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .preview-pair { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Reusable Safety Helmet SVG Logo Definition -->
+  <svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+    <defs>
+      <g id="helmet-logo-mark">
+        <path d="M12 34c0-10.5 7.4-18 16-18s16 7.5 16 18v4H12v-4z" fill="currentColor" opacity="0.92" />
+        <path d="M26.5 16h3v22h-3z" fill="#071122" opacity="0.55" />
+        <rect x="8" y="38" width="40" height="5.5" rx="2.75" fill="#fbbf24" />
+      </g>
+    </defs>
+  </svg>
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-icon" style="color:#38bdf8;">
+          <svg width="28" height="28" viewBox="0 0 56 48" role="img" aria-label="Safety Helmet Logo">
+            <use href="#helmet-logo-mark"></use>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">TRINETRA AI</div>
+          <div class="brand-sub">YOLO26 Safety Surveillance</div>
+        </div>
+      </div>
+
+      <nav class="nav-group">
+        <button class="nav-btn active" data-view="viewDashboard">📊 Command Dashboard</button>
+        <button class="nav-btn" data-view="viewLive">📹 Live Camera Feed</button>
+        <button class="nav-btn" data-view="viewImage">🖼️ Image Inference</button>
+        <button class="nav-btn" data-view="viewVideo">🎞️ Video Inference</button>
+      </nav>
+
+      <div class="control-box">
+        <div class="control-title">Detection &amp; Alert Controls</div>
+
+        <div class="slider-row">
+          <div class="slider-head"><span>Confidence Threshold</span><span id="confVal">0.50</span></div>
+          <input type="range" id="confSlider" min="0.10" max="0.95" step="0.05" value="0.50" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head"><span>Alert Trigger Threshold</span><span id="alertVal">0.70</span></div>
+          <input type="range" id="alertSlider" min="0.30" max="0.95" step="0.05" value="0.70" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head"><span>Audio Cooldown (sec)</span><span id="coolVal">5s</span></div>
+          <input type="range" id="coolSlider" min="1" max="20" step="1" value="5" />
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="snapCheck" checked />
+          Save Violation Snapshots
+        </label>
+      </div>
+    </div>
+
+    <div class="control-box" style="margin-bottom: 0;">
+      <div class="control-title">System Telemetry</div>
+      <div class="sys-meta">
+        <div>Architecture: <strong style="color:#38bdf8;">YOLO26</strong></div>
+        <div>Compute: <strong id="metaDevice" style="color:#fff;">--</strong></div>
+        <div>Model: <strong id="metaModel" style="color:#fff;">best.pt</strong></div>
+        <div>Siren Audio: <strong id="metaAudio" style="color:#34d399;">--</strong></div>
+        <div>Snapshots Saved: <strong id="metaSnaps" style="color:#fbbf24;">0</strong></div>
+        <div>Last Alert: <strong id="metaLastAlert" style="color:#f87171;">None</strong></div>
+      </div>
+      <button class="btn-reset" id="resetBtn">Reset Telemetry</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="header-title-wrap">
+          <span style="color:#22d3ee; display:inline-flex;">
+            <svg width="26" height="24" viewBox="0 0 56 48" role="img" aria-label="Helmet Emblem">
+              <use href="#helmet-logo-mark"></use>
+            </svg>
+          </span>
+          <h1>YOLO26 HELMET COMMAND CENTER</h1>
+        </div>
+        <span class="pill online" id="systemPill">● Monitoring Ready</span>
+        <span class="pill" id="fpsPill">0.0 FPS • 0.0 ms</span>
+      </div>
+      <div class="pill" id="liveClock">--:--:--</div>
+    </header>
+
+    <!-- 4 KPI CARDS -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Detections</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+      </div>
+      <div class="kpi-card emerald">
+        <div class="kpi-label">Helmet Detected</div>
+        <div class="kpi-value" id="kpiHelmet">0</div>
+      </div>
+      <div class="kpi-card crimson">
+        <div class="kpi-label">No Helmet Violations</div>
+        <div class="kpi-value" id="kpiViolation">0</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Compliance Rate</div>
+        <div class="kpi-value" id="kpiCompliance">0.0%</div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: COMMAND DASHBOARD -->
+    <section class="view active" id="viewDashboard">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Safety Compliance &amp; Telemetry Log</h2>
+            <div class="btn-row">
+              <label style="font-size:0.82rem; color:var(--text-muted);">
+                <input type="checkbox" id="violOnlyCheck" /> Violations Only
+              </label>
+              <a class="btn btn-ghost" href="/api/export/csv" target="_blank">Export CSV</a>
+              <a class="btn btn-ghost" href="/api/export/json" target="_blank">Export JSON</a>
+            </div>
+          </div>
+
+          <div style="font-size:0.86rem; color:var(--text-muted);">
+            Overall Helmet Compliance: <strong id="compText" style="color:#34d399;">0.0%</strong>
+            &nbsp;|&nbsp; Live Frames Processed: <strong id="liveFramesText" style="color:#fff;">0</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="compBar"></div>
+          </div>
+
+          <div style="overflow-x:auto; margin-top:14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Source</th>
+                  <th>Total</th>
+                  <th>Helmet</th>
+                  <th>No Helmet</th>
+                  <th>Latency</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody">
+                <tr><td colspan="6" style="color:var(--text-muted);">No detections recorded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🚨 Real-Time Alert Feed</h2>
+          </div>
+          <div class="alert-list" id="alertFeed">
+            <div style="color:var(--text-muted); font-size:0.86rem;">No alerts triggered yet.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: LIVE CAMERA FEED -->
+    <section class="view" id="viewLive">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Live Webcam Surveillance Stream</h2>
+            <div class="btn-row">
+              <label style="font-size:0.84rem;">Cam:
+                <input type="number" id="camIndexInput" value="0" min="0" max="5" style="width:64px;" />
+              </label>
+              <label style="font-size:0.84rem;">
+                <input type="checkbox" id="recordCheck" checked /> Record (.avi)
+              </label>
+              <button class="btn btn-cyan" id="startCamBtn">Start Stream</button>
+              <button class="btn btn-danger" id="stopCamBtn" disabled>Stop Stream</button>
+            </div>
+          </div>
+
+          <div class="viewport">
+            <img id="liveStreamImg" alt="Live Helmet Stream" />
+            <div class="viewport-placeholder" id="streamPlaceholder">
+              <div style="color:#38bdf8; margin-bottom:10px; display:inline-flex;">
+                <svg width="46" height="40" viewBox="0 0 56 48" role="img" aria-label="Helmet Icon">
+                  <use href="#helmet-logo-mark"></use>
+                </svg>
+              </div>
+              <div>Click <strong>Start Stream</strong> to launch live YOLO26 surveillance with audio siren alerts.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🚨 Live Violation Alerts &amp; Snapshots</h2>
+          </div>
+          <div class="alert-list" id="liveAlertFeed">
+            <div style="color:var(--text-muted); font-size:0.86rem;">Monitoring standby...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: IMAGE INFERENCE -->
+    <section class="view" id="viewImage">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Single Image Helmet Inspection</h2>
+          <div class="btn-row">
+            <input type="file" id="imageFileInput" accept="image/*" />
+            <button class="btn btn-cyan" id="analyzeImgBtn" disabled>Analyze Image</button>
+          </div>
+        </div>
+        <div id="imgStatusMsg" style="font-size:0.86rem; color:var(--text-muted);">Upload JPG, PNG, or WEBP image.</div>
+
+        <div class="preview-pair" id="imgPreviewGrid" style="display:none;">
+          <div class="preview-pane">
+            <div class="kpi-label">Original Input</div>
+            <img id="imgOrigPreview" alt="Original" />
+          </div>
+          <div class="preview-pane">
+            <div class="kpi-label">Annotated Output</div>
+            <img id="imgResPreview" alt="Result" />
+            <div style="margin-top:10px;">
+              <a class="btn btn-ghost" id="imgDlLink" target="_blank">Download Annotated Image</a>
+            </div>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto; margin-top:16px;" id="imgDetTable"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: VIDEO INFERENCE -->
+    <section class="view" id="viewVideo">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Batch Video Surveillance Analysis</h2>
+          <div class="btn-row">
+            <input type="file" id="videoFileInput" accept=".mp4,.avi,.mov,.mkv,video/*" />
+            <label style="font-size:0.84rem;">Stride:
+              <input type="number" id="strideInput" value="2" min="1" max="5" style="width:62px;" />
+            </label>
+            <button class="btn btn-cyan" id="processVidBtn" disabled>Process Video</button>
+          </div>
+        </div>
+        <div id="vidStatusMsg" style="font-size:0.86rem; color:var(--text-muted);">Upload MP4, AVI, MOV, or MKV video (higher stride = faster processing).</div>
+
+        <div id="vidDownloadWrap" style="display:none; margin-top:14px;">
+          <a class="btn btn-cyan" id="vidDlLink" target="_blank">Download Processed Video (.avi)</a>
+        </div>
+
+        <div style="overflow-x:auto; margin-top:16px;" id="vidDetTable"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Live Header Clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("liveClock").textContent = now.toLocaleString("en-IN", {
+        weekday: "short", day: "2-digit", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Navigation Switching
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.view).classList.add("active");
+      });
+    });
+
+    // Sidebar Sliders
+    const confSlider = document.getElementById("confSlider");
+    const alertSlider = document.getElementById("alertSlider");
+    const coolSlider = document.getElementById("coolSlider");
+    confSlider.oninput = () => (document.getElementById("confVal").textContent = Number(confSlider.value).toFixed(2));
+    alertSlider.oninput = () => (document.getElementById("alertVal").textContent = Number(alertSlider.value).toFixed(2));
+    coolSlider.oninput = () => (document.getElementById("coolVal").textContent = `${coolSlider.value}s`);
+
+    // Real-Time Telemetry Polling
+    async function refreshTelemetry() {
+      try {
+        const res = await fetch("/api/telemetry");
+        if (!res.ok) return;
+        const data = await res.json();
+
+        document.getElementById("kpiTotal").textContent = data.total_detections;
+        document.getElementById("kpiHelmet").textContent = data.helmet_detections;
+        document.getElementById("kpiViolation").textContent = data.no_helmet_violations;
+        document.getElementById("kpiCompliance").textContent = `${data.compliance_rate.toFixed(1)}%`;
+        document.getElementById("compText").textContent = `${data.compliance_rate.toFixed(1)}%`;
+        document.getElementById("compBar").style.width = `${Math.min(data.compliance_rate, 100)}%`;
+        document.getElementById("liveFramesText").textContent = data.live_frames_processed;
+
+        document.getElementById("metaDevice").textContent = data.device;
+        document.getElementById("metaModel").textContent = data.model_name;
+        document.getElementById("metaAudio").textContent = data.audio_ready ? "alert.wav Ready" : "Missing";
+        document.getElementById("metaSnaps").textContent = data.snapshots_saved;
+        document.getElementById("metaLastAlert").textContent = data.last_alert_display;
+        document.getElementById("fpsPill").textContent = `${data.throughput_fps.toFixed(1)} FPS • ${data.avg_latency_ms.toFixed(1)} ms`;
+
+        const sysPill = document.getElementById("systemPill");
+        if (data.violation_active) {
+          sysPill.className = "pill alert";
+          sysPill.textContent = "🚨 NO HELMET VIOLATION DETECTED";
+        } else if (data.stream_running) {
+          sysPill.className = "pill online";
+          sysPill.textContent = "● Live Camera Active";
+        } else {
+          sysPill.className = "pill online";
+          sysPill.textContent = "● Monitoring Ready";
+        }
+
+        // Update History Table
+        const violOnly = document.getElementById("violOnlyCheck").checked;
+        const rows = violOnly ? data.history.filter((r) => r["No Helmet"] > 0) : data.history;
+        const tbody = document.getElementById("historyBody");
+        if (rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted);">No matching records.</td></tr>`;
+        } else {
+          tbody.innerHTML = rows.slice(0, 40).map((r) => `
+            <tr>
+              <td>${r.Time}</td>
+              <td>${r.Source}</td>
+              <td>${r.Total}</td>
+              <td style="color:#34d399; font-weight:700;">${r.Helmet}</td>
+              <td style="color:#f87171; font-weight:700;">${r["No Helmet"]}</td>
+              <td>${r["Latency (ms)"]} ms</td>
+            </tr>
+          `).join("");
+        }
+
+        // Update Alert Feeds
+        const alertHtml = data.alerts.length === 0
+          ? `<div style="color:var(--text-muted); font-size:0.86rem;">No alerts triggered yet.</div>`
+          : data.alerts.map((a) => `
+              <div class="alert-item">
+                <div>
+                  <strong style="color:#fca5a5;">🚨 No Helmet (${a.confidence})</strong>
+                  <div style="color:var(--text-muted); font-size:0.78rem;">${a.source} • ${a.time}</div>
+                </div>
+                ${a.snapshot_url ? `<a class="btn btn-ghost" style="padding:5px 10px; font-size:0.76rem;" href="${a.snapshot_url}" target="_blank">Snapshot</a>` : ""}
+              </div>
+            `).join("");
+        document.getElementById("alertFeed").innerHTML = alertHtml;
+        document.getElementById("liveAlertFeed").innerHTML = alertHtml;
+      } catch (_) {}
+    }
+    setInterval(refreshTelemetry, 1200);
+    refreshTelemetry();
+
+    // Reset Telemetry
+    document.getElementById("resetBtn").addEventListener("click", async () => {
+      await fetch("/api/telemetry/reset", { method: "POST" });
+      refreshTelemetry();
+    });
+
+    // Live Stream Controls (Immediate Camera Release on Stop)
+    const startCamBtn = document.getElementById("startCamBtn");
+    const stopCamBtn = document.getElementById("stopCamBtn");
+    const liveStreamImg = document.getElementById("liveStreamImg");
+    const streamPlaceholder = document.getElementById("streamPlaceholder");
+
+    startCamBtn.addEventListener("click", async () => {
+      startCamBtn.disabled = true;
+      const payload = {
+        camera_index: Number(document.getElementById("camIndexInput").value),
+        record: document.getElementById("recordCheck").checked,
+        conf_threshold: Number(confSlider.value),
+        alert_threshold: Number(alertSlider.value),
+        cooldown_sec: Number(coolSlider.value),
+        save_snapshots: document.getElementById("snapCheck").checked,
+      };
+      const res = await fetch("/api/stream/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        liveStreamImg.src = `/video_feed?t=${Date.now()}`;
+        liveStreamImg.style.display = "block";
+        streamPlaceholder.style.display = "none";
+        stopCamBtn.disabled = false;
+      } else {
+        startCamBtn.disabled = false;
+      }
+    });
+
+    stopCamBtn.addEventListener("click", async () => {
+      stopCamBtn.disabled = true;
+      try {
+        await fetch("/api/stream/stop", { method: "POST" });
+      } finally {
+        liveStreamImg.src = "";
+        liveStreamImg.removeAttribute("src");
+        liveStreamImg.style.display = "none";
+        streamPlaceholder.style.display = "block";
+        startCamBtn.disabled = false;
+        refreshTelemetry();
+      }
+    });
+
+    function buildDetTable(detections, hasFrame = false) {
+      if (!detections || detections.length === 0) return `<p style="color:var(--text-muted);">No detections found.</p>`;
+      const rows = detections.slice(0, 200).map((d, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          ${hasFrame ? `<td>${d.frame ?? "-"}</td>` : ""}
+          <td>${d.label}</td>
+          <td>${d.status === "Violation" ? `<span class="badge-viol">Violation</span>` : `<span class="badge-safe">Helmet</span>`}</td>
+          <td>${(d.confidence * 100).toFixed(1)}%</td>
+        </tr>
+      `).join("");
+      return `
+        <table>
+          <thead>
+            <tr><th>#</th>${hasFrame ? "<th>Frame</th>" : ""}<th>Class</th><th>Status</th><th>Confidence</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    // Image Inference
+    const imageFileInput = document.getElementById("imageFileInput");
+    const analyzeImgBtn = document.getElementById("analyzeImgBtn");
+    imageFileInput.onchange = () => {
+      const f = imageFileInput.files[0];
+      analyzeImgBtn.disabled = !f;
+      if (f) {
+        document.getElementById("imgOrigPreview").src = URL.createObjectURL(f);
+        document.getElementById("imgPreviewGrid").style.display = "grid";
+      }
+    };
+
+    analyzeImgBtn.addEventListener("click", async () => {
+      const f = imageFileInput.files[0];
+      if (!f) return;
+      analyzeImgBtn.disabled = true;
+      document.getElementById("imgStatusMsg").textContent = "Running YOLO26 inference...";
+
+      const fd = new FormData();
+      fd.append("file", f);
+      fd.append("conf", confSlider.value);
+
+      try {
+        const res = await fetch("/predict/", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed");
+
+        document.getElementById("imgResPreview").src = `${data.result_url}?t=${Date.now()}`;
+        const dl = document.getElementById("imgDlLink");
+        dl.href = data.result_url;
+        dl.download = `result_${f.name}`;
+        document.getElementById("imgDetTable").innerHTML = buildDetTable(data.detections, false);
+        document.getElementById("imgStatusMsg").textContent = `Completed in ${data.latency_ms} ms (${data.detections.length} detections).`;
+        refreshTelemetry();
+      } catch (err) {
+        document.getElementById("imgStatusMsg").textContent = `Error: ${err.message}`;
+      } finally {
+        analyzeImgBtn.disabled = false;
+      }
+    });
+
+    // Video Inference
+    const videoFileInput = document.getElementById("videoFileInput");
+    const processVidBtn = document.getElementById("processVidBtn");
+    videoFileInput.onchange = () => (processVidBtn.disabled = !videoFileInput.files[0]);
+
+    processVidBtn.addEventListener("click", async () => {
+      const f = videoFileInput.files[0];
+      if (!f) return;
+      processVidBtn.disabled = true;
+      document.getElementById("vidStatusMsg").textContent = "Processing video frames...";
+
+      const fd = new FormData();
+      fd.append("file", f);
+      fd.append("conf", confSlider.value);
+      fd.append("frame_stride", document.getElementById("strideInput").value);
+
+      try {
+        const res = await fetch("/predict/video", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed");
+
+        const vdl = document.getElementById("vidDlLink");
+        vdl.href = data.result_url;
+        vdl.download = `result_${f.name.replace(/\.[^.]+$/, "")}.avi`;
+        document.getElementById("vidDownloadWrap").style.display = "block";
+        document.getElementById("vidDetTable").innerHTML = buildDetTable(data.detections, true);
+        document.getElementById("vidStatusMsg").textContent = `Processed ${data.frames_processed} frames (${data.detections.length} detections).`;
+        refreshTelemetry();
+      } catch (err) {
+        document.getElementById("vidStatusMsg").textContent = `Error: ${err.message}`;
+      } finally {
+        processVidBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

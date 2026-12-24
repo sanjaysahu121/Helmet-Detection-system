@@ -669,3 +669,7 @@ async def download_result(filename: str):
         media_type = "image/jpeg"
 
     return FileResponse(path, media_type=media_type, filename=safe_name)
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("app.app:app", host="127.0.0.1", port=8000, reload=True)

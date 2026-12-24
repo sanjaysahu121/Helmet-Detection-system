@@ -1,3 +1,4 @@
+
 # TRINETRA AI: Smart Helmet Safety Surveillance System 🛡️
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)
@@ -8,9 +9,14 @@
 ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=flat&logo=mongodb&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 
+| Live Demo | Status |
+| :--- | :--- |
+| [TRINETRA AI Live App](https://helmet-detection-system-x0zh.onrender.com/) | Hosted on Render |
+
 Welcome to **TRINETRA AI**! This repository implements an automated road, construction, and industrial helmet-safety surveillance system powered by **YOLO26 (CNN)**, **FastAPI**, **OpenCV**, and **MongoDB Atlas**. It delivers real-time `Helmet` vs. `No Helmet` detection with instant audio alerts, timestamped photo evidence, and searchable NoSQL safety analytics.
 
 ---
+
 
 ## 📌 Overview
 

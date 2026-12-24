@@ -6,7 +6,12 @@ import shutil
 import threading
 import time
 import uuid
-import winsound
+import platform
+
+if platform.system() == "Windows":
+    import winsound
+else:
+    winsound = None
 from datetime import datetime
 
 import cv2
